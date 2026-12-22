@@ -1,0 +1,28 @@
+{
+  "name": "tally-build",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Builds the Tally installer. The app itself lives in ../TallyWindows/Tally/resources/app and is copied into ./app by sync.mjs.",
+  "scripts": {
+    "sync": "node sync.mjs",
+    "dist": "node sync.mjs && electron-builder --win nsis --x64 --publish never",
+    "release": "node sync.mjs && electron-builder --win nsis --x64 --publish always"
+  },
+  "devDependencies": {
+    "electron": "45.8.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.tally.claudeclient",
+    "productName": "Tally",
+    "copyright": "Tally",
+    "directories": { "app": "app", "output": "dist", "buildResources": "build" },
+    "asar": false,
+    "npmRebuild": false,
+    "compression": "normal",
+    "artifactName": "Tally-Setup-${version}.${ext}",
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "icon.ico" },
+    "nsis": { "oneClick": true, "perMachine": false, "runAfterFinish": true, "deleteAppDataOnUninstall": false, "shortcutName": "Tally" },
+    "publish": { "provider": "github", "owner": "Zyphery", "repo": "Tally", "releaseType": "release" }
+  }
+}

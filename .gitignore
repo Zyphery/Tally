@@ -1,0 +1,43 @@
+# Dependencies and build output
+node_modules/
+dist/
+out/
+win-unpacked/
+
+# Installers, archives, release artifacts
+*.exe
+*.msi
+*.blockmap
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.tgz
+latest.yml
+app-update.yml
+
+# Settings and data (live in %APPDATA%\Tally, never in the source)
+settings.json
+cost-state*
+chats/
+scratch/
+*.local.json
+.claude/
+.tally/
+
+# Secrets
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+
+# Logs, OS and editor files
+*.log
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Made by build/sync.mjs
+build/app/

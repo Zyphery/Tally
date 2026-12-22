@@ -1,0 +1,20 @@
+{
+  "name": "tally",
+  "productName": "Tally",
+  "version": "0.4.1",
+  "description": "A small desktop chat for Claude that shows what each chat costs and can work in a folder. Run with --headless for a windowless bridge to local programs such as Godot games.",
+  "author": "You",
+  "main": "main.js",
+  "scripts": {
+    "headless": "node --optimize-for-size --max-semi-space-size=1 --lite-mode headless.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "0.3.350",
+    "@fontsource-variable/figtree": "5.3.1",
+    "@highlightjs/cdn-assets": "11.13.0",
+    "dompurify": "3.5.1",
+    "electron-updater": "6.8.11",
+    "marked": "18.4.2",
+    "zod": "4.6.7"
+  }
+}

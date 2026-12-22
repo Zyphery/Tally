@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:">
+  <title>Tally</title>
+  <link rel="stylesheet" href="node_modules/@fontsource-variable/figtree/index.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside id="sidebar">
+    <div class="brand">Tally</div>
+    <button id="new_chat" class="new-chat">New chat</button>
+    <nav id="chat_list" aria-label="Chats"></nav>
+    <div class="account">
+      <button id="update_button" class="update" hidden></button>
+      <button id="balance" class="balance"><span>Credits left</span><strong id="balance_amount"></strong></button>
+      <button id="open_settings" class="quiet">Settings</button>
+    </div>
+  </aside>
+
+  <main id="main">
+    <header>
+      <div class="heading"><h1 id="title"></h1><p id="place"></p></div>
+      <div id="chat_cost" class="chat-cost" hidden>
+        <div class="total"><span>This chat</span><strong id="chat_cost_amount"></strong></div>
+        <span class="chat-links"><button type="button" id="chart_button" class="chart-button">Show chart</button><button type="button" id="fork_button" class="chart-button">Fork chat</button></span>
+      </div>
+    </header>
+
+    <div id="scroll"><div id="transcript"></div></div>
+
+    <section id="blank" hidden>
+      <h2>Start a chat</h2>
+      <p>Pick a folder to let Claude read, edit and run things there, or just type below.</p>
+      <div id="folders" class="folders"></div>
+    </section>
+
+    <form id="composer">
+      <div id="phase_bar" class="phase-bar" role="status" hidden></div>
+      <div id="queue_bar" class="queue-bar" hidden></div>
+      <div id="drop_hint" class="drop-hint" hidden>Drop files to add them to this message</div>
+      <div id="attach_bar" class="attach-bar" hidden></div>
+      <div id="slash_hint" class="slash-hint" hidden></div>
+      <textarea id="input" rows="1" placeholder="Message Claude, or type / for plan and mission" aria-label="Message Claude"></textarea>
+      <div class="tools">
+        <button type="button" id="folder_button" class="pick"></button>
+        <button type="button" id="attach_button" class="pick" title="Add files. You can also drop or paste them.">Add files</button>
+        <input type="file" id="file_input" multiple hidden>
+        <button type="button" id="mode_button" class="pick" aria-pressed="false"></button>
+        <button type="button" id="ideas_button" class="pick" hidden>Suggest new ideas</button>
+        <span class="spacer"></span>
+        <button type="button" id="model_button" class="pick" popovertarget="model_menu"></button>
+        <span id="send_wrap" class="send-wrap">
+          <span class="queue-pop"><button type="button" id="queue_button" class="secondary">Add to queue (Ctrl + Enter)</button></span>
+          <button type="submit" id="send" class="primary">Send</button>
+        </span>
+        <button type="button" id="stop" class="primary" hidden>Stop</button>
+      </div>
+    </form>
+  </main>
+
+  <div id="model_menu" class="menu wide" popover></div>
+
+  <section id="welcome" hidden>
+    <form id="key_form">
+      <h2>Add your API key</h2>
+      <p>Tally talks to Claude with your own Anthropic key. It is encrypted on this computer and only sent to Anthropic.</p>
+      <input id="key_input" type="password" placeholder="sk-ant-…" aria-label="API key" autocomplete="off" spellcheck="false">
+      <p id="key_error" class="form-error" role="alert"></p>
+      <div class="row">
+        <button type="submit" class="primary" id="key_submit">Add key</button>
+        <button type="button" class="quiet" data-link="https://platform.claude.com/settings/keys">Get a key from Anthropic</button>
+        <button type="button" class="quiet" id="key_cancel" hidden>Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <dialog id="project_dialog">
+    <form method="dialog" id="project_form">
+      <h2 id="project_heading">New project</h2>
+      <p>A project is a folder. Every chat started in it works in that folder, and the chats are listed together in the sidebar.</p>
+      <label class="field"><span>Name</span><input id="project_name" maxlength="60" autocomplete="off"></label>
+      <div class="field" id="project_folder_row"><span>Folder</span>
+        <div class="row"><button type="button" id="project_pick" class="secondary">Choose a folder</button><span id="project_folder" class="muted-path"></span></div>
+      </div>
+      <p id="project_error" class="hint" role="alert"></p>
+      <div class="row end"><button type="button" id="project_cancel" class="quiet">Cancel</button><button type="submit" id="project_save" class="primary">Create project</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="chart_dialog" class="wide">
+    <form method="dialog">
+      <h2 id="chart_title"></h2>
+      <p id="chart_summary"></p>
+      <div id="chart_tools" class="chart-tools" hidden>
+        <button type="button" id="chart_out" class="secondary" aria-label="Zoom out" title="Zoom out">&minus;</button>
+        <button type="button" id="chart_in" class="secondary" aria-label="Zoom in" title="Zoom in">+</button>
+        <button type="button" id="chart_fit" class="secondary">Show all</button>
+        <span id="chart_zoom" class="quiet"></span>
+        <span class="quiet chart-help">Scroll to zoom the time axis, drag to move, double-click to show all.</span>
+      </div>
+      <div id="chart_box"></div>
+      <p id="chart_note" class="hint"></p>
+      <div class="row end"><button class="primary">Close</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="settings">
+    <form method="dialog" id="settings_form">
+      <h2>Settings</h2>
+
+      <h3>Credits</h3>
+      <p>Anthropic doesn't share your balance with apps. Enter what the billing page shows and Tally subtracts what you spend here. Use outside Tally isn't counted.</p>
+      <div class="row">
+        <label class="money"><span>$</span><input id="balance_input" inputmode="decimal" aria-label="Current credit balance" placeholder="0.00"></label>
+        <button type="button" id="balance_save" class="secondary">Set balance</button>
+        <button type="button" class="quiet" data-link="https://platform.claude.com/settings/billing">Open billing page</button>
+      </div>
+      <p id="balance_note" class="hint" role="status"></p>
+
+      <h3>Other apps</h3>
+      <p>Let programs on this computer, such as a Godot game, chat with Claude through Tally. They use your key and credits, and can only see chats they started.</p>
+      <label class="check"><input type="checkbox" id="api_enabled"><span>Allow other apps</span></label>
+      <div id="api_details" hidden>
+        <div class="row">
+          <button type="button" id="api_copy" class="secondary">Copy token</button>
+          <button type="button" id="api_renew" class="quiet">Make a new token</button>
+        </div>
+      </div>
+      <p id="api_note" class="hint" role="status"></p>
+
+      <h3>API key</h3>
+      <div class="row">
+        <button type="button" id="replace_key" class="secondary">Replace key</button>
+        <button type="button" id="remove_key" class="quiet">Remove key</button>
+      </div>
+
+      <h3>Updates</h3>
+      <p id="update_note" class="hint" role="status"></p>
+      <div class="row">
+        <button type="button" id="update_check" class="secondary">Check for updates</button>
+        <button type="button" id="update_action" class="primary" hidden></button>
+      </div>
+
+      <h3>Appearance</h3>
+      <p class="hint">Changes apply right away.</p>
+      <h4>Light or dark</h4>
+      <div class="segments" id="theme">
+        <label><input type="radio" name="theme" value="system"><span>Match Windows</span></label>
+        <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+        <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+      </div>
+
+      <h4>Accent color <span id="accent_name" class="current"></span></h4>
+      <p class="hint">Buttons, links and highlights.</p>
+      <div id="accents" class="accents" role="radiogroup" aria-label="Accent color"></div>
+
+      <h4>Background <span id="background_name" class="current"></span></h4>
+      <p class="hint">Color or gradient behind the chat. A background sets light or dark by itself; choose Default to go back to the setting above.</p>
+      <div id="backgrounds" class="tiles" role="radiogroup" aria-label="Background"></div>
+
+      <h4>Your own gradient</h4>
+      <div class="own-gradient" id="own_gradient">
+        <label>First color <input type="color" id="grad_a" value="#1d3a6b"></label>
+        <label>Second color <input type="color" id="grad_b" value="#6b1d5a"></label>
+        <label class="angle">Angle <input type="range" id="grad_angle" min="0" max="360" step="5" value="135"><output id="grad_angle_out">135&deg;</output></label>
+        <span id="grad_preview" class="grad-preview" aria-hidden="true"></span>
+      </div>
+      <p class="hint">Pick two colors and turn the angle to rotate the blend (0&deg; runs bottom to top, 90&deg; left to right, 180&deg; top to bottom). Colors that are too mid-toned are shifted lighter or darker so text stays readable.</p>
+
+      <div class="row end"><button class="primary">Done</button></div>
+    </form>
+  </dialog>
+
+  <script src="node_modules/marked/lib/marked.umd.js"></script>
+  <script src="node_modules/dompurify/dist/purify.min.js"></script>
+  <script src="node_modules/@highlightjs/cdn-assets/highlight.min.js"></script>
+  <script src="node_modules/@highlightjs/cdn-assets/languages/glsl.min.js"></script>
+  <script src="chartaxis.js"></script>
+  <script src="accent.js"></script>
+  <script src="background.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
